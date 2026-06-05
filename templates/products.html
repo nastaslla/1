@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Товары - МирИгрушек{% endblock %}
+
+{% block content %}
+<section class="section-head">
+    <div>
+        <h1>Товары</h1>
+        <p>Найдено товаров: {{ products|length }}</p>
+    </div>
+    {% if role_code == 'admin' %}
+        <a class="button button-primary" href="{{ url_for('product_create') }}">Добавить товар</a>
+    {% endif %}
+</section>
+
+{% if controls_enabled %}
+    <form class="filter-bar" method="get" data-auto-submit>
+        <label>
+            <span>Поиск</span>
+            <input name="search" type="search" value="{{ filters.search }}" placeholder="Название, артикул, поставщик">
+        </label>
+        <label>
+            <span>Поставщик</span>
+            <select name="supplier_id">
+                <option value="">Все поставщики</option>
+                {% for supplier in suppliers %}
+                    <option value="{{ supplier.id }}" {% if filters.supplier_id == supplier.id|string %}selected{% endif %}>
+                        {{ supplier.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            <span>Сортировка</span>
+            <select name="sort">
+                <option value="" {% if not filters.sort %}selected{% endif %}>По наименованию</option>
+                <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Цена по возрастанию</option>
+                <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Цена по убыванию</option>
+                <option value="stock_asc" {% if filters.sort == 'stock_asc' %}selected{% endif %}>Остаток по возрастанию</option>
+                <option value="stock_desc" {% if filters.sort == 'stock_desc' %}selected{% endif %}>Остаток по убыванию</option>
+            </select>
+        </label>
+    </form>
+{% endif %}
+
+<section class="product-list" aria-label="Список товаров">
+    {% for product in products %}
+        {% set final_price = product.price * (1 - product.discount_percent / 100) %}
+        <article
+            class="product-row {% if product.stock_quantity == 0 %}row-empty{% elif product.discount_percent > 17 %}row-discount{% endif %}"
+            {% if role_code == 'admin' %}data-href="{{ url_for('product_edit', product_id=product.id) }}"{% endif %}
+        >
+            <img class="product-image" src="{{ url_for('static', filename=product.image_path or 'images/picture.png') }}" alt="{{ product.name }}">
+            <div class="product-content">
+                <div class="product-title-line">
+                    <h2>{{ product.name }}</h2>
+                    <span class="article">{{ product.article }}</span>
+                </div>
+                <p>{{ product.description }}</p>
+                <dl class="product-meta">
+                    <div><dt>Категория</dt><dd>{{ product.category_name }}</dd></div>
+                    <div><dt>Производитель</dt><dd>{{ product.manufacturer_name }}</dd></div>
+                    <div><dt>Поставщик</dt><dd>{{ product.supplier_name }}</dd></div>
+                    <div><dt>Единица</dt><dd>{{ product.unit_name }}</dd></div>
+                    <div><dt>На складе</dt><dd>{{ product.stock_quantity }}</dd></div>
+                    <div><dt>Скидка</dt><dd>{{ product.discount_percent|percent }}%</dd></div>
+                </dl>
+            </div>
+            <div class="product-side">
+                <div class="price">
+                    {% if product.discount_percent > 0 %}
+                        <span class="price-old">{{ product.price|money }} руб.</span>
+                        <span class="price-new">{{ final_price|money }} руб.</span>
+                    {% else %}
+                        <span class="price-new">{{ product.price|money }} руб.</span>
+                    {% endif %}
+                </div>
+                {% if role_code == 'admin' %}
+                    <div class="row-actions">
+                        <a class="button button-secondary" href="{{ url_for('product_edit', product_id=product.id) }}">Редактировать</a>
+                        <form method="post" action="{{ url_for('product_delete', product_id=product.id) }}" data-stop-row-click onsubmit="return confirm('Удалить товар?');">
+                            <button class="button button-danger" type="submit">Удалить</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </article>
+    {% else %}
+        <p class="empty-state">Товары не найдены.</p>
+    {% endfor %}
+</section>
+{% endblock %}
+

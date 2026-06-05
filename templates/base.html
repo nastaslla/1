@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}МирИгрушек{% endblock %}</title>
+    <link rel="icon" href="{{ url_for('static', filename='images/icon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{{ url_for('products') if role_code else url_for('login') }}">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="МирИгрушек">
+            <span>МирИгрушек</span>
+        </a>
+        {% if role_code %}
+            <nav class="topnav" aria-label="Основная навигация">
+                <a href="{{ url_for('products') }}">Товары</a>
+                {% if role_code in ['manager', 'admin'] %}
+                    <a href="{{ url_for('orders') }}">Заказы</a>
+                {% endif %}
+            </nav>
+            <div class="user-panel">
+                <span>{{ user_full_name }}</span>
+                <a class="button button-secondary" href="{{ url_for('logout') }}">Выйти</a>
+            </div>
+        {% endif %}
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-list" role="status" aria-live="polite">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="page">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
+

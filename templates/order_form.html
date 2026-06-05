@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}{% if order %}Редактирование заказа{% else %}Добавление заказа{% endif %} - МирИгрушек{% endblock %}
+
+{% block content %}
+<section class="section-head">
+    <div>
+        <h1>{% if order %}Редактирование заказа{% else %}Добавление заказа{% endif %}</h1>
+        <p>Укажите состав заказа, статус и пункт выдачи.</p>
+    </div>
+    <a class="button button-secondary" href="{{ url_for('orders') }}">Назад</a>
+</section>
+
+<form class="edit-form order-edit-form" method="post">
+    <div class="form-main">
+        {% if order %}
+            <label>
+                <span>Номер заказа</span>
+                <input type="text" value="{{ order.order_number }}" readonly>
+            </label>
+        {% endif %}
+        <label class="wide">
+            <span>Артикул и количество</span>
+            <input name="items_input" type="text" value="{{ form_data.items_input or '' }}" placeholder="PMEZMH, 2, BPV4MM, 2" required>
+        </label>
+        <label>
+            <span>Статус заказа</span>
+            <select name="status_id" required>
+                <option value="">Выберите статус</option>
+                {% for status in statuses %}
+                    <option value="{{ status.id }}" {% if (form_data.status_id|string) == (status.id|string) %}selected{% endif %}>
+                        {{ status.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            <span>Клиент</span>
+            <select name="client_id">
+                <option value="">Не указан</option>
+                {% for client in clients %}
+                    <option value="{{ client.id }}" {% if (form_data.client_id|string) == (client.id|string) %}selected{% endif %}>
+                        {{ client.full_name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="wide">
+            <span>Адрес пункта выдачи</span>
+            <select name="pickup_point_id" required>
+                <option value="">Выберите пункт выдачи</option>
+                {% for point in pickup_points %}
+                    <option value="{{ point.id }}" {% if (form_data.pickup_point_id|string) == (point.id|string) %}selected{% endif %}>
+                        {{ point.address }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            <span>Дата заказа</span>
+            <input name="order_date" type="date" value="{{ form_data.order_date or '' }}">
+        </label>
+        <label>
+            <span>Дата выдачи</span>
+            <input name="delivery_date" type="date" value="{{ form_data.delivery_date or '' }}">
+        </label>
+        <label>
+            <span>Код получения</span>
+            <input name="receive_code" type="text" value="{{ form_data.receive_code or '' }}">
+        </label>
+    </div>
+    <div class="form-actions">
+        <button class="button button-primary" type="submit">Сохранить</button>
+        <a class="button button-secondary" href="{{ url_for('orders') }}">Отмена</a>
+    </div>
+</form>
+{% endblock %}
+

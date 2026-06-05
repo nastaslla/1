@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Вход - МирИгрушек{% endblock %}
+
+{% block content %}
+<section class="login-layout">
+    <div class="login-panel">
+        <img class="login-logo" src="{{ url_for('static', filename='images/logo.png') }}" alt="МирИгрушек">
+        <h1>Вход в систему</h1>
+        <form method="post" class="form-grid">
+            <label>
+                <span>Логин</span>
+                <input name="login" type="text" autocomplete="username" required>
+            </label>
+            <label>
+                <span>Пароль</span>
+                <input name="password" type="password" autocomplete="current-password" required>
+            </label>
+            <button class="button button-primary" type="submit">Войти</button>
+        </form>
+        <form method="post" action="{{ url_for('guest_login') }}">
+            <button class="button button-secondary button-wide" type="submit">Войти как гость</button>
+        </form>
+    </div>
+</section>
+{% endblock %}
+

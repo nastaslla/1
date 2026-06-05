@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Заказы - МирИгрушек{% endblock %}
+
+{% block content %}
+<section class="section-head">
+    <div>
+        <h1>Заказы</h1>
+        <p>Найдено заказов: {{ orders|length }}</p>
+    </div>
+    {% if role_code == 'admin' %}
+        <a class="button button-primary" href="{{ url_for('order_create') }}">Добавить заказ</a>
+    {% endif %}
+</section>
+
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Номер</th>
+                <th>Артикулы</th>
+                <th>Статус</th>
+                <th>Пункт выдачи</th>
+                <th>Дата заказа</th>
+                <th>Дата выдачи</th>
+                <th>Клиент</th>
+                <th>Код</th>
+                {% if role_code == 'admin' %}<th>Действия</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+                <tr {% if role_code == 'admin' %}data-href="{{ url_for('order_edit', order_id=order.id) }}"{% endif %}>
+                    <td>{{ order.order_number }}</td>
+                    <td>{{ order.items_text or 'Нет товаров' }}</td>
+                    <td>{{ order.status_name }}</td>
+                    <td>{{ order.pickup_address }}</td>
+                    <td>{{ order.order_date or 'Не задана' }}</td>
+                    <td>{{ order.delivery_date or 'Не задана' }}</td>
+                    <td>{{ order.client_name or 'Не указан' }}</td>
+                    <td>{{ order.receive_code or 'Не указан' }}</td>
+                    {% if role_code == 'admin' %}
+                        <td>
+                            <div class="table-actions">
+                                <a class="button button-secondary" href="{{ url_for('order_edit', order_id=order.id) }}">Редактировать</a>
+                                <form method="post" action="{{ url_for('order_delete', order_id=order.id) }}" data-stop-row-click onsubmit="return confirm('Удалить заказ?');">
+                                    <button class="button button-danger" type="submit">Удалить</button>
+                                </form>
+                            </div>
+                        </td>
+                    {% endif %}
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="9">Заказы не найдены.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
